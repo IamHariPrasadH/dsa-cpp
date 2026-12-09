@@ -1,10 +1,17 @@
 /**
+// PIVOT:Two maps,order doesn't matter
+// IMPORTANT: In C++ ,for a freq map with particular element count zero is not
+equal to another freq map with the same element not present ;even when all other
+elements are equal in count and presence
+// SYNTAX:
+// if (windowFreq[b[front]] == 0)
+        windowFreq.erase(b[front]);
  * Problem: Permutation in String (GPT_revise)
- * Platform: LeetCode / GfG
- * Pattern:
+ * Platform: LeetCode / GPT
+ * Pattern:sliding window
  * Complexity:
- *   - Time:  O()
- *   - Space: O()
+ *   - Time:  O(m+n)
+ *   - Space: O(1)
  */
 
 #include "../scripts/dsa_utils.hpp" // Utility parser
@@ -19,60 +26,44 @@ class Solution {
 public:
   bool solve(const string &a, const string &b) {
     // Implementation
+    if (a.size() > b.size()) {
+      return false;
+    }
     unordered_map<char, int> targetFreq;
     unordered_map<char, int> windowFreq;
 
     for (int i = 0; i < a.size(); i++) {
       targetFreq[a[i]]++;
-    }
+    } // creates the oracle to be compared with
     int front = 0;
-    int rear = 0;
-    int curr = 0;
-    // check if s2 is larger than s1
-
-    while (scout < s2.size() - 1) {
-      int radar = anchor;
-      if (anchor == 0) {
-        while (radar <= scout) {
-          char c = s2[radar];
-          count2[c]++;
-          if (count1[c] < count2[c]) {
-            // count2[anchor]--;
-            // break;
-            count2[s2[anchor]]--;
-            anchor++;
-            scout++;
-            continue;
-          }
-          if (count1[c] == count2[c]) {
-            curr++;
-          }
-          radar++;
-        }
-        // anchor++;
-        // scout++;
-      } else {
-        count2[s2[anchor - 1]]--;
-        char c = s2[scout];
-        count2[c]++;
-        if (count1[c] < count2[c]) {
-          // count2[anchor]--;
-          continue;
-        }
-        if (count1[c] == count2[c]) {
-          curr++;
-        }
-      }
-      if (curr == s1.size())
+    int rear = a.size() - 1;
+    int radar = 0;
+    while (radar <= rear) {
+      windowFreq[b[radar++]]++;
+    }
+    if (windowFreq == targetFreq)
+      return true;
+    for (int i = 0; i < b.size() - a.size(); i++) {
+      rear++;
+      windowFreq[b[rear]]++;
+      windowFreq[b[front]]--;
+      if (windowFreq[b[front]] == 0)
+        windowFreq.erase(b[front]);
+      front++;
+      if (windowFreq == targetFreq)
         return true;
-      anchor++;
-      scout++;
     }
     return false;
   }
-}
-}
-;
+}; // FURTHER OPTIMIZATION
+// Instead of front,rear ,radar ,i ;one variable is enough ,use offsets with
+// that to create boundaries
+//
+// Here hashing doesn't have an role and since the possible values is limited to
+// just 26 (lowercase alphabets),an array would have been sufficient
+// guarantees O(1) lookup and lower overhead than freq map
+// see freq array with direct addressing for more
+// utlimately both have same asymptotic complexity
 
 int main() {
   ios_base::sync_with_stdio(false);
@@ -85,8 +76,8 @@ int main() {
   // vector<vector<int>> mat = dsa::parseMatrix("[[1,2],[3,4]]");
   // ListNode* head = dsa::parseLinkedList("[1,2,3,4,5]");
 
-  sol.solve();
-
+  cout << sol.solve("ab", "ba");
+  cout << sol.solve("abc", "leccabe");
   // Example Printers:
   // dsa::printVector(nums);
   // dsa::printMatrix(mat);
